@@ -39,7 +39,7 @@ header{padding:calc(36px + env(safe-area-inset-top)) 0 20px}.lead{color:var(--di
 .body{padding:18px 20px 16px;display:flex;flex-direction:column;gap:4px;flex:1}.card h3{font-size:21px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
 .tag{color:var(--deal);font-size:14px;font-weight:600}.price{font-size:19px;margin-top:4px}.price s{color:var(--dim);font-size:16px;margin-left:6px}.dim{color:var(--dim);font-size:14px;overflow-wrap:anywhere}
 .code{border:1px dashed var(--line);border-radius:10px;padding:4px 6px 4px 12px;margin-top:8px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.when{display:flex;align-items:center;font-size:15px;margin-top:auto;padding-top:6px}.when select{color:var(--link);background:var(--tile)}
+.when{display:flex;align-items:center;font-size:15px;padding-top:6px}.dim+.when,.code+.when,.price+.when{margin-top:auto}.when select{color:var(--link);background:var(--tile)}
 .act{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.done .pic img{opacity:.45}
 #gate{max-width:520px;margin:12vh auto;padding:0 20px;text-align:center}#gate form{display:flex;gap:8px;margin-top:20px}#gate input{flex:1;background:var(--tile);border-radius:99px;padding:8px 18px;font-size:17px}#gate p{color:var(--dim);margin-top:10px}
 #msg{padding:50px 0;text-align:center;color:var(--dim)}
@@ -57,6 +57,8 @@ dialog{border:0;border-radius:20px;background:var(--tile);color:var(--ink);width
 <label class="wide">Link<input id="url" type="url"></label>
 <label>Price (£)<input id="price" type="number" min="0" step="0.01" inputmode="decimal"></label>
 <label>Shop<input id="shop" maxlength="60"></label>
+<label>Size<input id="size" maxlength="20" placeholder="e.g. M" autocomplete="off"></label>
+<label>Sizes to choose from<select id="kind"><option value="">No sizes</option><option value="c">Clothes, XXS to XXL</option><option value="u">UK 6 to 18</option><option value="s">Shoes, UK 3 to 12</option><option value="o" hidden>From the shop</option></select></label>
 <label class="wide">How much I want it<select id="want"><option value="3">Must have</option><option value="2">Would like</option><option value="1">Someday</option></select></label>
 <label class="wide">Note<input id="note" maxlength="240"></label>
 <label class="wide">Photo (choose a file, or paste one here)<input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -67,6 +69,10 @@ const $=i=>document.getElementById(i),M=['Jan','Feb','Mar','Apr','May','Jun','Ju
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),web=u=>/^https:\/\//.test(u||'');
 const gbp=n=>'£'+n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
 const N=v=>Number(v)>0?Number(v):0,mon=i=>M[i.month-1]?Number(i.month):0;
+// sizes: the chosen one is "size"; "sizes" holds the choices shown on the card
+const SZ={c:['XXS','XS','S','M','L','XL','XXL'],u:['6','8','10','12','14','16','18'].map(n=>'UK '+n),s:Array.from({length:19},(_,k)=>'UK '+(3+k/2))};
+const sizes=i=>{const a=Array.isArray(i.sizes)?i.sizes.map(String):[];return i.size&&!a.includes(i.size)?[i.size,...a]:a};
+const kindOf=i=>{const a=Array.isArray(i.sizes)?i.sizes:[];return a.length?Object.keys(SZ).find(k=>SZ[k].join()===a.join())||'o':''};
 // the lowest known price: the checked one, or the one at the item's own link
 const best=i=>{const o={price:N(i.price),shop:i.shop,url:i.url},b=i.best;return b&&N(b.price)&&web(b.url)&&(!o.price||N(b.price)<=o.price)?{price:N(b.price),shop:b.shop,url:b.url}:o};
 const sum=a=>Math.round(a.reduce((t,i)=>t+best(i).price,0)*100)/100;
@@ -87,6 +93,7 @@ ${cut?`<div class="tag">Save ${gbp(Math.round((own-b.price)*100)/100)}</div>`:''
 <div class="dim">${d&&!isNaN(d)&&b.price?`Lowest found, at ${esc(b.shop)}. Checked ${d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:b.shop?'At '+esc(b.shop)+', not checked yet':''}</div>
 ${i.note?`<div class="dim">${esc(i.note)}</div>`:''}
 ${live?`<div class="code"><span><b>${esc(c.code)}</b> ${esc(c.detail)}${c.shop?' at '+esc(c.shop):''}</span><button class="text" data-a="copy" data-i="${esc(i.id)}">Copy</button></div>`:''}
+${sizes(i).length?`<label class="when">Size <select data-z="${esc(i.id)}"><option value="">Choose</option>${sizes(i).map(z=>`<option${z===i.size?' selected':''}>${esc(z)}</option>`).join('')}</select></label>`:''}
 <label class="when">Buy in <select data-m="${esc(i.id)}" id="m-${esc(i.id)}">${opts(mon(i))}</select></label>
 <div class="act">${i.bought?'':web(b.url)?`<a class="pill" href="${esc(b.url)}" target="_blank" rel="noopener">Buy</a>`:''}<button class="text" data-a="buy" data-i="${esc(i.id)}">${i.bought?'Move back to list':'Mark purchased'}</button></div></div></article>`}
 function draw(){
@@ -98,7 +105,7 @@ function draw(){
  $('grid').innerHTML=v.map(card).join('')}
 $('months').onclick=e=>{const b=e.target.closest('[data-k]');if(b){pick=Number(b.dataset.k);draw()}};$('sort').onchange=draw;
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
-$('grid').onchange=e=>{const id=e.target.dataset.m;if(id)save(()=>ref(id).update({month:Number(e.target.value)}))};
+$('grid').onchange=e=>{const {m,z}=e.target.dataset,v=e.target.value;if(m)save(()=>ref(m).update({month:Number(v)}));if(z)save(()=>ref(z).update({size:v}))};
 $('grid').onclick=async e=>{const b=e.target.closest('[data-a]'),i=b&&items.find(x=>x.id===b.dataset.i);if(!i)return;const a=b.dataset.a;
  if(a==='edit')open(i);
  if(a==='copy')try{await navigator.clipboard.writeText(i.code.code);b.textContent='Copied'}catch(x){b.textContent='Select it'}
@@ -119,12 +126,12 @@ $('quick').onsubmit=async e=>{e.preventDefault();let u;if(!db)return say('Your l
   if(!p.price||!p.img)say("Added. That shop didn't share everything, so the next price check will fill in the rest.")
  }catch(x){say("Added. That shop blocks quick lookups, so the next price check will fill in the details.")}
  busy.delete(id);draw()};
-const F=['name','url','price','shop','want','note'];
-function open(i){edit=i;pic=null;say('','ferr');F.forEach(k=>$(k).value=i[k]||'');if(!$('want').value)$('want').value='2';$('photo').value='';if(!$('dlg').open)$('dlg').showModal()}
+const F=['name','url','price','shop','want','note','size'];
+function open(i){edit=i;pic=null;say('','ferr');F.forEach(k=>$(k).value=i[k]||'');if(!$('want').value)$('want').value='2';const k=kindOf(i);$('kind').querySelector('[value=o]').hidden=k!=='o';$('kind').value=k;$('photo').value='';if(!$('dlg').open)$('dlg').showModal()}
 $('cancel').onclick=()=>$('dlg').close();
 $('photo').onchange=()=>{pic=$('photo').files[0]||null};
 $('dlg').addEventListener('paste',e=>{const g=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(g){e.preventDefault();pic=g;say('Photo ready. Save to add it.','ferr')}});
-$('f').onsubmit=async e=>{e.preventDefault();const d={};F.forEach(k=>d[k]=$(k).value.trim());d.price=N(d.price);d.want=Number(d.want);d.url=d.url.replace(/^http:/,'https:');
+$('f').onsubmit=async e=>{e.preventDefault();const d={};F.forEach(k=>d[k]=$(k).value.trim());d.price=N(d.price);d.want=Number(d.want);const k=$('kind').value;if(k!=='o')d.sizes=SZ[k]||[];d.url=d.url.replace(/^http:/,'https:');
  if(d.url!==edit.url)Object.assign(d,{best:null,checked:null,code:null,pending:true});$('save').disabled=true;
  if(await save(async()=>{if(pic)d.img=await shrink(pic);await ref(edit.id).update(d)},'ferr'))$('dlg').close();$('save').disabled=false};
 const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,700/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
@@ -149,7 +156,7 @@ addEventListener('hashchange',()=>{const c=codeOf(location.hash);if(c&&c!==code)
 // a broken photo falls back to the text tile
 $('grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.replaceWith('Add a photo')},true);
 // on every open (and each minute while open): if a newer version is online, fetch it past every cache and switch to it
-const VER='20270101-163937';
+const VER='20270101-182734';
 const fresh=async()=>{try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
  if(!v||v===VER||$('dlg').open||$('link').value||busy.size)return;
  const r=await fetch(location.pathname,{cache:'reload'});if(r.ok&&(await r.text()).includes("VER='"+v+"'"))location.reload()}catch(e){}};
