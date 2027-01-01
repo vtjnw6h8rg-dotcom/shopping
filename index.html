@@ -36,11 +36,11 @@ header{padding:calc(36px + env(safe-area-inset-top)) 0 20px}.lead{color:var(--di
 .card{background:var(--tile);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:2px 4px 12px #00000014}
 .pic{position:relative;overflow:hidden;background:#fff;color:#86868b;aspect-ratio:1/1;display:grid;place-items:center;width:100%;padding:0;text-align:center;font-size:15px}.pic img{position:absolute;inset:0;box-sizing:border-box;width:100%;height:100%;object-fit:cover}
 .x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;background:#e8e8ed;color:#424245;font-size:22px;line-height:1}
-.body{padding:18px 20px 16px;display:flex;flex-direction:column;gap:4px;flex:1}.card h3{font-size:21px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
+.body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:4px;flex:1}.card h3{font-size:21px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
 .tag{color:var(--deal);font-size:14px;font-weight:600}.price{font-size:19px;margin-top:4px}.price s{color:var(--dim);font-size:16px;margin-left:6px}.dim{color:var(--dim);font-size:14px;overflow-wrap:anywhere}
 .code{border:1px dashed var(--line);border-radius:10px;padding:4px 6px 4px 12px;margin-top:8px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .when{display:flex;align-items:center;font-size:15px;padding-top:6px}.dim+.when,.code+.when,.price+.when{margin-top:auto}.when select{color:var(--link);background:var(--tile)}
-.act{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.done .pic img{opacity:.45}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px}.act .pill{padding-inline:26px}.done .pic img{opacity:.45}
 #gate{max-width:520px;margin:12vh auto;padding:0 20px;text-align:center}#gate form{display:flex;gap:8px;margin-top:20px}#gate input{flex:1;background:var(--tile);border-radius:99px;padding:8px 18px;font-size:17px}#gate p{color:var(--dim);margin-top:10px}
 #msg{padding:50px 0;text-align:center;color:var(--dim)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#323236;color:#fff;border-radius:99px;padding:4px 10px 4px 22px;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 32px)}#toast button{color:#6cb6ff}
@@ -156,7 +156,7 @@ addEventListener('hashchange',()=>{const c=codeOf(location.hash);if(c&&c!==code)
 // a broken photo falls back to the text tile
 $('grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.replaceWith('Add a photo')},true);
 // on every open (and each minute while open): if a newer version is online, fetch it past every cache and switch to it
-const VER='20270101-183954';
+const VER='20270101-191407';
 const fresh=async()=>{try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
  if(!v||v===VER||$('dlg').open||$('link').value||busy.size)return;
  const r=await fetch(location.pathname,{cache:'reload'});if(r.ok&&(await r.text()).includes("VER='"+v+"'"))location.reload()}catch(e){}};
