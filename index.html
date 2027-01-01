@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';script-src 'self' 'unsafe-inline';style-src 'self' 'unsafe-inline';img-src 'self' data: blob: https:;connect-src 'self' https://sgvfyrdzcdmduqslebvb.supabase.co;object-src 'none';base-uri 'none';form-action 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shopping">
+<!-- No web manifest on purpose: its start address would drop the private code from the saved link. -->
+<title>2027 shopping list</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f7,#000);--tile:light-dark(#fff,#1d1d1f);--ink:light-dark(#1d1d1f,#f5f5f7);--dim:light-dark(#6e6e73,#a1a1a6);--line:light-dark(#d2d2d7,#424245);--blue:#0071e3;--link:light-dark(#0066cc,#2997ff);--deal:light-dark(#b64400,#ff9f5a)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Helvetica Neue",sans-serif;overflow-x:clip}
+.in{max-width:1200px;margin:auto;padding-inline:max(4vw,16px,env(safe-area-inset-left),env(safe-area-inset-right))}
+h1,h2,h3,p{margin:0;letter-spacing:-.015em}h1{font-size:clamp(34px,6vw,52px);line-height:1.07;font-weight:600}
+button,input,select{font:inherit;color:inherit;min-height:44px;border:0;background:none}button{cursor:pointer}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border-radius:99px;background:var(--blue);color:#fff;text-decoration:none}.pill:hover{background:#0077ed}.text{color:var(--link);padding:8px}
+:focus-visible{outline:3px solid #4b9bff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:calc(36px + env(safe-area-inset-top)) 0 20px}.lead{color:var(--dim);font-size:19px;margin-top:8px}.lead b{color:var(--ink);font-weight:600}
+#quick{display:flex;gap:8px;margin-top:24px;background:var(--tile);border-radius:28px;padding:6px 6px 6px 20px;max-width:680px}#quick input{flex:1;outline:0;font-size:17px}#quick:focus-within{box-shadow:0 0 0 3px #4b9bff}
+#err{margin-top:10px;color:var(--deal)}#err:empty{display:none}
+#months{display:flex;gap:8px;overflow-x:auto;padding:4px;margin:20px -4px 0;scrollbar-width:none}
+#months button{flex:none;padding:6px 16px;border-radius:99px;background:var(--tile);font-size:15px}#months button span{color:var(--dim);margin-left:6px}#months [aria-pressed=true]{background:var(--ink);color:var(--bg)}#months [aria-pressed=true] span{color:inherit}
+</style>
+<header><div class="in"><h1>2027 shopping list</h1><p class="lead"><b id="left">£0</b> to buy, <b id="got">£0</b> purchased</p>
+<form id="quick"><input id="link" type="text" inputmode="url" autocomplete="off" placeholder="Paste a product link" aria-label="Product link"><button class="pill" id="go">Add</button></form>
+<p id="err" role="status"></p>
+<div id="months" role="group" aria-label="Filter by month"></div></div></header>
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-bottom:12px}.bar button{color:var(--dim);padding:0 2px}.bar [aria-pressed=true]{color:var(--ink);font-weight:600}.bar select{margin-left:auto;color:var(--link);background:var(--bg);max-width:180px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:20px;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+.card{background:var(--tile);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:2px 4px 12px #00000014}
+.pic{background:#fff;color:#86868b;aspect-ratio:1/1;display:grid;place-items:center;width:100%;padding:0;text-align:center;font-size:15px}.pic img{width:100%;height:100%;object-fit:contain;padding:18px}
+.x{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;background:#e8e8ed;color:#424245;font-size:22px;line-height:1}
+.body{padding:18px 20px 16px;display:flex;flex-direction:column;gap:4px;flex:1}.card h3{font-size:21px;line-height:1.2;font-weight:600;overflow-wrap:anywhere}
+.tag{color:var(--deal);font-size:14px;font-weight:600}.price{font-size:19px;margin-top:4px}.price s{color:var(--dim);font-size:16px;margin-left:6px}.dim{color:var(--dim);font-size:14px;overflow-wrap:anywhere}
+.code{border:1px dashed var(--line);border-radius:10px;padding:4px 6px 4px 12px;margin-top:8px;font-size:14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.when{display:flex;align-items:center;font-size:15px;margin-top:auto;padding-top:6px}.when select{color:var(--link);background:var(--tile)}
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.done .pic img{opacity:.45}
+#gate{max-width:520px;margin:12vh auto;padding:0 20px;text-align:center}#gate form{display:flex;gap:8px;margin-top:20px}#gate input{flex:1;background:var(--tile);border-radius:99px;padding:8px 18px;font-size:17px}#gate p{color:var(--dim);margin-top:10px}
+#msg{padding:50px 0;text-align:center;color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#323236;color:#fff;border-radius:99px;padding:4px 10px 4px 22px;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 32px)}#toast button{color:#6cb6ff}
+dialog{border:0;border-radius:20px;background:var(--tile);color:var(--ink);width:min(480px,calc(100vw - 32px));padding:24px}dialog::backdrop{background:#0007}
+#f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#f h2{font-size:26px}#f label{display:grid;gap:4px;font-size:14px;color:var(--dim)}#f input,#f select{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:17px;color:var(--ink);background:var(--tile)}.wide{grid-column:1/-1}.end{display:flex;justify-content:end;gap:8px}
+</style>
+<main class="in"><div class="bar"><button data-v="todo" aria-pressed="true">To buy</button><button data-v="done" aria-pressed="false">Purchased</button>
+<select id="sort" aria-label="Sort by"><option value="month">Sort by month</option><option value="want">Most wanted</option><option value="low">Lowest price</option><option value="high">Highest price</option></select></div>
+<p id="msg">Loading your list…</p><div id="grid"></div></main>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
+<div id="gate" hidden><h1>Shopping list</h1><p id="gmsg">Open this page with your private link, or paste the link here.</p><form id="gform"><input id="glink" aria-label="Private link" autocomplete="off"><button class="pill">Open</button></form></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 class="wide" id="dt">Edit item</h2>
+<label class="wide">Product<input id="name" required maxlength="160"></label>
+<label class="wide">Link<input id="url" type="url"></label>
+<label>Price (£)<input id="price" type="number" min="0" step="0.01" inputmode="decimal"></label>
+<label>Shop<input id="shop" maxlength="60"></label>
+<label class="wide">How much I want it<select id="want"><option value="3">Must have</option><option value="2">Would like</option><option value="1">Someday</option></select></label>
+<label class="wide">Note<input id="note" maxlength="240"></label>
+<label class="wide">Photo (choose a file, or paste one here)<input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<p class="wide dim" id="ferr" role="status"></p>
+<div class="end wide"><button type="button" class="text" id="cancel">Cancel</button><button class="pill" id="save">Save</button></div></form></dialog>
+<script>{
+const $=i=>document.getElementById(i),M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),web=u=>/^https:\/\//.test(u||'');
+const gbp=n=>'£'+n.toLocaleString('en-GB',{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2});
+const N=v=>Number(v)>0?Number(v):0,mon=i=>M[i.month-1]?Number(i.month):0;
+// the lowest known price: the checked one, or the one at the item's own link
+const best=i=>{const o={price:N(i.price),shop:i.shop,url:i.url},b=i.best;return b&&N(b.price)&&web(b.url)&&(!o.price||N(b.price)<=o.price)?{price:N(b.price),shop:b.shop,url:b.url}:o};
+const sum=a=>Math.round(a.reduce((t,i)=>t+best(i).price,0)*100)/100;
+const pics=u=>/^(https:\/\/|data:image\/jpeg;base64,)/.test(u||'');
+let db,items=[],pick=-1,view='todo',edit=null,pic=null,undo=null,tt;const busy=new Set();
+const say=(t,e='err')=>{$(e).textContent=t};
+const save=async(fn,e)=>{say('',e);try{await fn();return true}catch(x){say("That didn't save. Check your connection and try again.",e);return false}};
+const ref=id=>db.doc('items/'+id);
+function toast(t,fn){clearTimeout(tt);undo=fn;$('tt').textContent=t;$('toast').hidden=false;tt=setTimeout(()=>$('toast').hidden=true,7000)}
+$('undo').onclick=()=>{$('toast').hidden=true;if(undo)save(undo)};
+const opts=m=>'<option value="0">Not planned</option>'+M.map((n,k)=>`<option value="${k+1}"${m===k+1?' selected':''}>${n} 2027</option>`).join('');
+function card(i){const b=best(i),own=N(i.price),c=i.code,d=i.checked?new Date(i.checked):null,today=new Date().toLocaleDateString('en-CA');
+ const live=c&&c.code&&!(c.expires&&c.expires<today),cut=own&&b.price<own;
+ return `<article class="card ${i.bought?'done':''}"><button class="pic" data-a="edit" data-i="${esc(i.id)}" aria-label="Edit ${esc(i.name)}">${pics(i.img)?`<img alt="" src="${esc(i.img)}" referrerpolicy="no-referrer" loading="lazy">`:i.pending?'Photo coming at the next check':'Add a photo'}</button>
+<button class="x" data-a="del" data-i="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">×</button><div class="body">
+${cut?`<div class="tag">Save ${gbp(Math.round((own-b.price)*100)/100)}</div>`:''}<h3>${esc(i.name)}</h3>
+<div class="price">${busy.has(i.id)?'Reading the page…':b.price?gbp(b.price)+(cut?`<s>${gbp(own)}</s>`:''):'Price not found yet'}</div>
+<div class="dim">${d&&!isNaN(d)&&b.price?`Lowest found, at ${esc(b.shop)}. Checked ${d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:b.shop?'At '+esc(b.shop)+', not checked yet':''}</div>
+${i.note?`<div class="dim">${esc(i.note)}</div>`:''}
+${live?`<div class="code"><span><b>${esc(c.code)}</b> ${esc(c.detail)}${c.shop?' at '+esc(c.shop):''}</span><button class="text" data-a="copy" data-i="${esc(i.id)}">Copy</button></div>`:''}
+<label class="when">Buy in <select data-m="${esc(i.id)}" id="m-${esc(i.id)}">${opts(mon(i))}</select></label>
+<div class="act">${i.bought?'':web(b.url)?`<a class="pill" href="${esc(b.url)}" target="_blank" rel="noopener">Buy</a>`:''}<button class="text" data-a="buy" data-i="${esc(i.id)}">${i.bought?'Move back to list':'Mark purchased'}</button></div></div></article>`}
+function draw(){
+ const todo=items.filter(i=>!i.bought);$('left').textContent=gbp(sum(todo));$('got').textContent=gbp(sum(items.filter(i=>i.bought)));
+ const chip=(k,t,a)=>`<button data-k="${k}" aria-pressed="${pick===k}">${t}${a.length?`<span>${gbp(sum(a))}</span>`:''}</button>`,x=$('months').scrollLeft;
+ $('months').innerHTML=chip(-1,'All',[])+chip(0,'Not planned',todo.filter(i=>!mon(i)))+M.map((m,k)=>chip(k+1,m,todo.filter(i=>mon(i)===k+1))).join('');$('months').scrollLeft=x;
+ const o=$('sort').value,P=i=>best(i).price,v=items.filter(i=>!!i.bought===(view==='done')&&(pick<0||mon(i)===pick)).sort((a,b)=>o==='low'?P(a)-P(b):o==='high'?P(b)-P(a):o==='want'?b.want-a.want:(mon(a)||13)-(mon(b)||13)||b.want-a.want);
+ $('msg').hidden=v.length>0;$('msg').textContent=!items.length?'Your list is empty. Paste a product link above to start it.':view==='done'?'Nothing purchased here yet.':'Nothing to buy in this view.';
+ $('grid').innerHTML=v.map(card).join('')}
+$('months').onclick=e=>{const b=e.target.closest('[data-k]');if(b){pick=Number(b.dataset.k);draw()}};$('sort').onchange=draw;
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
+$('grid').onchange=e=>{const id=e.target.dataset.m;if(id)save(()=>ref(id).update({month:Number(e.target.value)}))};
+$('grid').onclick=async e=>{const b=e.target.closest('[data-a]'),i=b&&items.find(x=>x.id===b.dataset.i);if(!i)return;const a=b.dataset.a;
+ if(a==='edit')open(i);
+ if(a==='copy')try{await navigator.clipboard.writeText(i.code.code);b.textContent='Copied'}catch(x){b.textContent='Select it'}
+ if(a==='buy'){const was=!!i.bought;if(await save(()=>ref(i.id).update({bought:!was})))toast(was?'Moved back to your list':'Marked as purchased',()=>ref(i.id).update({bought:was}))}
+ if(a==='del'){const {id,...d}=i;if(await save(()=>ref(id).delete()))toast('Removed',()=>ref(id).set(JSON.parse(JSON.stringify(d))))}};
+// add by link: saved at once, then the shop's page is read for name, price and photo; the scheduled check finds the lowest price
+$('quick').onsubmit=async e=>{e.preventDefault();let u;if(!db)return say('Your list is still loading. Try again in a moment.');
+ try{let t=$('link').value.trim();if(!/^https?:/i.test(t))t='https://'+t;u=new URL(t.replace(/^http:/i,'https:'));if(!u.hostname.includes('.'))throw 0}catch(x){return say('Paste the full link to the product page.')}
+ const h=u.hostname.replace(/^www\./,'').split('.')[0],shop=h[0].toUpperCase()+h.slice(1),id='i'+Date.now().toString(36);
+ const slug=u.pathname.split('/').map(s=>{try{return decodeURIComponent(s)}catch(x){return s}}).filter(s=>/[a-z]{3}/i.test(s)).sort((a,b)=>b.length-a.length)[0]||'';
+ const name=slug.replace(/\.\w+$/,'').replace(/[-_+]+/g,' ').trim().slice(0,120)||'Item from '+shop;
+ $('go').disabled=true;const ok=await save(()=>ref(id).set({name:name[0].toUpperCase()+name.slice(1),url:u.href,price:0,shop,month:pick>0?pick:0,want:2,note:'',bought:false,pending:true}));$('go').disabled=false;
+ if(!ok)return;$('link').value='';
+ busy.add(id);draw();
+ try{const r=await call('/functions/v1/shopping-lookup',{url:u.href}),p={};
+  if(r.name)p.name=String(r.name).slice(0,160);if(r.shop)p.shop=String(r.shop);if(N(r.price))p.price=N(r.price);if(web(r.img))p.img=r.img;
+  if(items.some(x=>x.id===id)&&Object.keys(p).length)await ref(id).update(p);
+  if(!p.price||!p.img)say("Added. That shop didn't share everything, so the next price check will fill in the rest.")
+ }catch(x){say("Added. That shop blocks quick lookups, so the next price check will fill in the details.")}
+ busy.delete(id);draw()};
+const F=['name','url','price','shop','want','note'];
+function open(i){edit=i;pic=null;say('','ferr');F.forEach(k=>$(k).value=i[k]||'');if(!$('want').value)$('want').value='2';$('photo').value='';if(!$('dlg').open)$('dlg').showModal()}
+$('cancel').onclick=()=>$('dlg').close();
+$('photo').onchange=()=>{pic=$('photo').files[0]||null};
+$('dlg').addEventListener('paste',e=>{const g=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(g){e.preventDefault();pic=g;say('Photo ready. Save to add it.','ferr')}});
+$('f').onsubmit=async e=>{e.preventDefault();const d={};F.forEach(k=>d[k]=$(k).value.trim());d.price=N(d.price);d.want=Number(d.want);d.url=d.url.replace(/^http:/,'https:');
+ if(d.url!==edit.url)Object.assign(d,{best:null,checked:null,code:null,pending:true});$('save').disabled=true;
+ if(await save(async()=>{if(pic)d.img=await shrink(pic);await ref(edit.id).update(d)},'ferr'))$('dlg').close();$('save').disabled=false};
+const shrink=async f=>{const b=await createImageBitmap(f),k=Math.min(1,700/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
+// the saved list: kept in Supabase, with a copy on this device for when there is no signal
+const API='https://sgvfyrdzcdmduqslebvb.supabase.co',KEY='sb_publishable_p1SH3yHz6TL0mWvajJsk5Q_77MFJbq8';
+const LS={get:k=>{try{return localStorage.getItem('shopping-'+k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('shopping-'+k,v)}catch(e){}}};
+const codeOf=t=>(String(t).match(/(?:^|#)([\w-]{32})\s*$/)||[])[1]||'';
+const code=codeOf(location.hash)||LS.get('code')||'';
+async function call(path,b){const r=await fetch(API+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({code,...b}),signal:AbortSignal.timeout(25000)});if(!r.ok)throw Object.assign(Error('call'),{status:r.status});const t=await r.text();return t?JSON.parse(t):null}
+let docs={},writes=0,seen='';
+const show=()=>{const t=JSON.stringify(docs);LS.set('list',t);if(t===seen)return;seen=t;items=Object.entries(docs).map(([id,d])=>({...d,id}));draw()};
+const write=async(f,b)=>{writes++;try{await call('/rest/v1/rpc/'+f,b)}finally{writes++}};
+db={doc:p=>{const id=p.split('/')[1];return{
+ set:async d=>{await write('sl_save',{iid:id,body:d,creating:true});docs[id]=d;show()},
+ update:async d=>{await write('sl_save',{iid:id,body:d});if(docs[id])docs[id]={...docs[id],...d};show()},
+ delete:async()=>{await write('sl_delete',{iid:id});delete docs[id];show()}}}};
+const gate=m=>{$('gate').hidden=false;document.querySelector('header').hidden=document.querySelector('main').hidden=true;if(m)$('gmsg').textContent=m};
+async function sync(){const n=writes;try{const got=await call('/rest/v1/rpc/sl_list',{});if(n!==writes)return;docs=got||{};if(!seen)seen='-';show();if($('err').textContent.startsWith('No connection'))say('')}
+ catch(e){if(e.status===403||e.status===401||e.status===400)return gate("That link isn't right. Paste your full private link here.");if(!seen)$('msg').textContent="Your list couldn't load. Check your connection.";else say('No connection, so this is the last saved copy.')}}
+$('gform').onsubmit=e=>{e.preventDefault();const c=codeOf($('glink').value.trim());if(!c)return $('gmsg').textContent="That doesn't look like the full link.";LS.set('code','');location.hash=c;location.reload()};
+addEventListener('hashchange',()=>{const c=codeOf(location.hash);if(c&&c!==code)location.reload()});
+// a broken photo falls back to the text tile
+$('grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.replaceWith('Add a photo')},true);
+// on every open (and each minute while open): if a newer version is online, fetch it past every cache and switch to it
+const VER='20270101-162018';
+const fresh=async()=>{try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
+ if(!v||v===VER||$('dlg').open||$('link').value||busy.size)return;
+ const r=await fetch(location.pathname,{cache:'reload'});if(r.ok&&(await r.text()).includes("VER='"+v+"'"))location.reload()}catch(e){}};
+if(!code)gate();else{LS.set('code',code);if(!location.hash)history.replaceState(null,'','#'+code);
+ try{const t=LS.get('list');if(t){docs=JSON.parse(t);show()}}catch(e){}
+ sync();fresh();const wake=()=>{if(document.visibilityState==='visible'){sync();fresh()}};document.addEventListener('visibilitychange',wake);addEventListener('online',sync);setInterval(wake,60000)}
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
