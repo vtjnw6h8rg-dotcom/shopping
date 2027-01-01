@@ -135,7 +135,7 @@ const codeOf=t=>(String(t).match(/(?:^|#)([\w-]{32})\s*$/)||[])[1]||'';
 const code=codeOf(location.hash)||LS.get('code')||'';
 async function call(path,b){const r=await fetch(API+path,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({code,...b}),signal:AbortSignal.timeout(25000)});if(!r.ok)throw Object.assign(Error('call'),{status:r.status});const t=await r.text();return t?JSON.parse(t):null}
 let docs={},writes=0,seen='';
-const show=()=>{const t=JSON.stringify(docs);LS.set('list',t);if(t===seen)return;seen=t;items=Object.entries(docs).map(([id,d])=>({...d,id}));draw()};
+const show=()=>{const t=JSON.stringify(docs);LS.set('list-'+code.slice(0,8),t);if(t===seen)return;seen=t;items=Object.entries(docs).map(([id,d])=>({...d,id}));draw()};
 const write=async(f,b)=>{writes++;try{await call('/rest/v1/rpc/'+f,b)}finally{writes++}};
 db={doc:p=>{const id=p.split('/')[1];return{
  set:async d=>{await write('sl_save',{iid:id,body:d,creating:true});docs[id]=d;show()},
@@ -149,12 +149,12 @@ addEventListener('hashchange',()=>{const c=codeOf(location.hash);if(c&&c!==code)
 // a broken photo falls back to the text tile
 $('grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.replaceWith('Add a photo')},true);
 // on every open (and each minute while open): if a newer version is online, fetch it past every cache and switch to it
-const VER='20270101-162018';
+const VER='20270101-163937';
 const fresh=async()=>{try{const v=(await(await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;
  if(!v||v===VER||$('dlg').open||$('link').value||busy.size)return;
  const r=await fetch(location.pathname,{cache:'reload'});if(r.ok&&(await r.text()).includes("VER='"+v+"'"))location.reload()}catch(e){}};
 if(!code)gate();else{LS.set('code',code);if(!location.hash)history.replaceState(null,'','#'+code);
- try{const t=LS.get('list');if(t){docs=JSON.parse(t);show()}}catch(e){}
+ try{const t=LS.get('list-'+code.slice(0,8));if(t){docs=JSON.parse(t);show()}}catch(e){}
  sync();fresh();const wake=()=>{if(document.visibilityState==='visible'){sync();fresh()}};document.addEventListener('visibilitychange',wake);addEventListener('online',sync);setInterval(wake,60000)}
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>
